@@ -19,6 +19,7 @@
   :root {
     /* ---- Color · Green (브랜드 재해석) ---- */
     --green-950: #0D2620;
+    --green-950-rgb: 13 38 32;                /* 반투명용 채널 값 — --green-950과 같은 색 */
     --green-900: #12332B;   /* 다크 섹션 배경 */
     --green-700: #1D4B3F;   /* 주 액센트 — cream 배경 대비 8.8:1 */
     --green-500: #2E6B57;   /* 보조 — 대비 5.6:1 */
@@ -31,12 +32,24 @@
     --cream-100: #F1EBDF;   /* 카드·교차 섹션 */
     --cream-200: #E4DBC9;   /* 보더 */
     --ink-900:   #26231F;   /* 헤딩 */
+    --ink-900-rgb: 38 35 31;                  /* 반투명 그림자·테두리용 채널 값 — --ink-900과 같은 색 */
     --ink-700:   #423E38;   /* 본문 — 대비 9.4:1 */
     --ink-500:   #6E675E;   /* 보조 텍스트 — 대비 4.9:1 */
 
     /* ---- Color · Amber (우린 찻물 — 포인트 한정) ---- */
     --amber-600: #96621F;   /* 소형 텍스트 가능 — 대비 4.8:1 */
     --amber-300: #D8B26A;   /* 장식·대형 요소 전용 */
+
+    /* ---- Color · Tea (차 우리기 — 차마다 알맞게 우러난 찻물, 너무 우러난 찻물, 펴진 잎, 말린 잎) ---- */
+    --tea-sejak-liquor: #CFC66B;     --tea-sejak-over: #8E7F2A;
+    --tea-sejak-leaf: #5E8F6E;       --tea-sejak-leaf-rolled: #2F5A44;
+    --tea-samdayeon-liquor: #B9772F; --tea-samdayeon-over: #6B3D12;
+    --tea-samdayeon-leaf: #6B5A33;   --tea-samdayeon-leaf-rolled: #3B2F18;
+    --tea-forest-liquor: #A8481E;    --tea-forest-over: #5A200C;
+    --tea-forest-leaf: #5A3420;      --tea-forest-leaf-rolled: #2E1A0F;
+    --tea-camellia-liquor: #D49A5A;  --tea-camellia-over: #93562A;
+    --tea-camellia-leaf: #7FA47F;    --tea-camellia-leaf-rolled: #3E6E56;
+    --tea-camellia-petal: #C4475B;
 
     /* ---- Semantic ---- */
     --bg:          var(--cream-50);
@@ -50,6 +63,7 @@
     --accent-deep: var(--green-900);
     --text-on-dark: #FFFFFF;                 /* 딥그린 바탕·사진 위의 글자와 테두리 */
     --tint-on-dark: rgb(255 255 255 / 0.15); /* 어두운 바탕 위 옅은 흰 막: 테두리 버튼 hover, 푸터 구분선 */
+    --white-rgb: 255 255 255;                /* 어두운 바탕 위 반투명 흰색의 채널 값(차 우리기 김·진행 막대) */
     /* 반투명 배경은 원래 값과 같은 공백 표기로 rgb(var(--bg-rgb) / 0.N)처럼 쓴다(머리글·히어로 그러데이션).
        color-mix()로 바꾸면 그러데이션 픽셀이 미세하게 달라져 대비 테스트로 맞춘 진하기가 바뀐다.
        쉼표 표기 rgba()는 레거시 색이라 그러데이션 보간 방식이 달라질 수 있어 쓰지 않는다 */

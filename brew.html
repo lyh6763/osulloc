@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>차 우리기 — 한 잔 우리는 법 | OSULLOC Redesign</title>
+  <meta name="description" content="차 종류와 물 온도, 우림 시간을 바꾸면 찻물 색과 맛이 어떻게 달라지는지 보여 주는 우림 시뮬레이터와 우림 가이드. (웹 퍼블리싱 학습용 리디자인)">
+  <link rel="canonical" href="https://lyh6763.github.io/osulloc/brew.html">
+  <meta name="theme-color" content="#F9F6F0">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:site_name" content="OSULLOC Redesign">
+  <meta property="og:title" content="차 우리기 — 한 잔 우리는 법">
+  <meta property="og:description" content="물 온도와 시간에 따라 달라지는 찻물 색과 맛을 직접 우려 보세요">
+  <meta property="og:url" content="https://lyh6763.github.io/osulloc/brew.html">
+  <meta property="og:image" content="https://lyh6763.github.io/osulloc/assets/images/og-home.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="아침 안개가 내려앉은 제주 녹차밭">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 44C8 34 8 16 24 4c16 12 16 30 0 40Z' fill='%231D4B3F'/%3E%3C/svg%3E" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/tokens.css?v=bc77df3e">
+  <link rel="stylesheet" href="css/style.css?v=46421e56">
+  <link rel="stylesheet" href="css/brew.css?v=ae378703">
+  <!-- 시뮬레이터는 JS가 있을 때만 보인다(.js .lab). 첫 렌더부터 자리를 잡아야 main.js·brew.js(defer)가 돈 뒤에
+       아래 우림 가이드가 밀리지 않는다(CLS). JS가 없으면 이 줄도 돌지 않으므로 가이드 표만 보인다 -->
+  <script>document.documentElement.classList.add('js');</script>
+  <script src="js/main.js?v=9cc1eb95" defer></script>
+  <script src="js/brew.js?v=5fe1b193" defer></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">본문 바로가기</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a href="index.html" class="brand" aria-label="OSULLOC 오설록 홈">OSULLOC</a>
+      <nav class="gnb" aria-label="주요 메뉴">
+        <ul>
+          <li><a href="story.html"><span class="gnb__long">브랜드 </span>스토리</a></li>
+          <li><a href="products.html"><span class="gnb__long">티 </span>컬렉션</a></li>
+          <li><a href="index.html#museum"><span class="gnb__long">티</span>뮤지엄</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <section class="page-hero" aria-labelledby="brew-title">
+      <div class="container">
+        <p class="eyebrow">Brewing Lab</p>
+        <h1 id="brew-title">차 한 잔, 우리는 법</h1>
+        <p class="lead">같은 찻잎이라도 물 온도와 시간에 따라 맛이 달라집니다. 감칠맛은 일찍 우러나고 떫은맛은 뒤늦게 따라옵니다.
+        차를 고르고 물 온도와 시간을 바꿔 보세요.</p>
+      </div>
+    </section>
+
+    <!-- 시뮬레이터: JS가 있을 때만 보인다. 권장 범위는 아래 가이드 표에서 읽는다 -->
+    <section class="lab" aria-labelledby="lab-title" data-state="idle">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="lab-title">한 잔 우리기</h2>
+          <p class="sub">찻물 색과 맛은 성분이 우러나는 속도를 단순화한 모델로 계산합니다</p>
+        </div>
+
+        <div class="lab__grid">
+          <div class="lab__stage" data-tea="sejak">
+            <p class="stage__chip" id="brew-chip">미리보기 · 2분 뒤 찻잔</p>
+            <div class="cup" role="img" aria-label="세작, 알맞게 우러난 황록색 찻물. 찻잎이 다 펴졌습니다.">
+              <svg class="cup__body" viewBox="0 0 600 600" aria-hidden="true" focusable="false">
+                <defs>
+                  <radialGradient id="cup-shadow">
+                    <stop offset="0.78" stop-color="#06140F" stop-opacity="0.55"/>
+                    <stop offset="1" stop-color="#06140F" stop-opacity="0"/>
+                  </radialGradient>
+                  <radialGradient id="cup-glaze" cx="0.4" cy="0.35" r="0.7">
+                    <stop offset="0" stop-color="#FFFFFF"/>
+                    <stop offset="0.6" stop-color="#F4EFE4"/>
+                    <stop offset="1" stop-color="#D9CFBB"/>
+                  </radialGradient>
+                  <radialGradient id="cup-well">
+                    <stop offset="0.8" stop-color="#000000" stop-opacity="0"/>
+                    <stop offset="1" stop-color="#000000" stop-opacity="0.22"/>
+                  </radialGradient>
+                </defs>
+                <circle cx="300" cy="300" r="290" fill="#FFFFFF" fill-opacity="0.05" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="2"/>
+                <circle cx="316" cy="324" r="248" fill="url(#cup-shadow)"/>
+                <circle cx="300" cy="300" r="226" fill="url(#cup-glaze)"/>
+                <circle cx="300" cy="300" r="194" fill="#EDE6D8"/>
+                <circle cx="300" cy="300" r="180" fill="#F3F1EA"/>
+                <!-- 찻물: 차마다 한 층씩 두고 고른 차만 보인다 — 색 대신 opacity만 바꿔 우러남을 표현 -->
+                <g class="liquor" data-tea="sejak"><circle class="liquor__steeped" cx="300" cy="300" r="180"/><circle class="liquor__over" cx="300" cy="300" r="180"/></g>
+                <g class="liquor" data-tea="samdayeon"><circle class="liquor__steeped" cx="300" cy="300" r="180"/><circle class="liquor__over" cx="300" cy="300" r="180"/></g>
+                <g class="liquor" data-tea="forest"><circle class="liquor__steeped" cx="300" cy="300" r="180"/><circle class="liquor__over" cx="300" cy="300" r="180"/></g>
+                <g class="liquor" data-tea="camellia"><circle class="liquor__steeped" cx="300" cy="300" r="180"/><circle class="liquor__over" cx="300" cy="300" r="180"/></g>
+                <circle cx="300" cy="300" r="180" fill="url(#cup-well)"/>
+              </svg>
+              <svg class="cup__leaves" viewBox="0 0 600 600" aria-hidden="true" focusable="false"></svg>
+              <svg class="cup__shine" viewBox="0 0 600 600" aria-hidden="true" focusable="false">
+                <circle cx="300" cy="300" r="224" fill="none" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="3"/>
+                <path d="M168 236 A 140 140 0 0 1 252 164" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="9" stroke-linecap="round"/>
+                <path d="M150 300 A 150 150 0 0 1 156 262" fill="none" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="6" stroke-linecap="round"/>
+              </svg>
+              <div class="cup__steam" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+            </div>
+            <div class="stage__progress" aria-hidden="true"><span></span></div>
+          </div>
+
+          <div class="lab__panel">
+            <fieldset class="lab__controls">
+              <legend class="visually-hidden">우림 조건</legend>
+
+              <fieldset class="tea-picker">
+                <legend class="field-label">차</legend>
+                <div class="tea-picker__options">
+                  <label class="tea-option" data-tea="sejak">
+                    <input type="radio" name="tea" value="sejak" checked>
+                    <span class="tea-option__box">
+                      <span class="tea-option__name">세작</span>
+                      <span class="tea-option__cat"><span class="tea-option__swatch" aria-hidden="true"></span>녹차</span>
+                    </span>
+                  </label>
+                  <label class="tea-option" data-tea="samdayeon">
+                    <input type="radio" name="tea" value="samdayeon">
+                    <span class="tea-option__box">
+                      <span class="tea-option__name">삼다연</span>
+                      <span class="tea-option__cat"><span class="tea-option__swatch" aria-hidden="true"></span>발효차</span>
+                    </span>
+                  </label>
+                  <label class="tea-option" data-tea="forest">
+                    <input type="radio" name="tea" value="forest">
+                    <span class="tea-option__box">
+                      <span class="tea-option__name">제주숲홍차</span>
+                      <span class="tea-option__cat"><span class="tea-option__swatch" aria-hidden="true"></span>홍차</span>
+                    </span>
+                  </label>
+                  <label class="tea-option" data-tea="camellia">
+                    <input type="radio" name="tea" value="camellia">
+                    <span class="tea-option__box">
+                      <span class="tea-option__name">동백꽃 블렌드</span>
+                      <span class="tea-option__cat"><span class="tea-option__swatch" aria-hidden="true"></span>블렌디드</span>
+                    </span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <div class="dial">
+                <div class="dial__head">
+                  <label class="field-label" for="brew-temp">물 온도</label>
+                  <span class="dial__value" id="brew-temp-value" aria-hidden="true">75°C</span>
+                </div>
+                <input class="dial__input" type="range" id="brew-temp" name="temp" min="60" max="100" step="1" value="75" aria-valuetext="75도" aria-describedby="brew-temp-hint">
+                <div class="dial__foot">
+                  <span aria-hidden="true">60°C</span>
+                  <span class="dial__hint" id="brew-temp-hint">권장 70–80°C</span>
+                  <span aria-hidden="true">100°C</span>
+                </div>
+              </div>
+
+              <div class="dial">
+                <div class="dial__head">
+                  <label class="field-label" for="brew-time">우림 시간</label>
+                  <span class="dial__value" id="brew-time-value" aria-hidden="true">2분</span>
+                </div>
+                <input class="dial__input" type="range" id="brew-time" name="time" min="30" max="360" step="10" value="120" aria-valuetext="2분" aria-describedby="brew-time-hint">
+                <div class="dial__foot">
+                  <span aria-hidden="true">30초</span>
+                  <span class="dial__hint" id="brew-time-hint">권장 1분 30초–2분 30초</span>
+                  <span aria-hidden="true">6분</span>
+                </div>
+              </div>
+            </fieldset>
+
+            <p class="verdict" data-tone="good"><strong class="verdict__tag">알맞음</strong> <span class="verdict__text">권장 범위 안입니다. 이대로 우리면 됩니다.</span></p>
+
+            <div class="lab__run">
+              <div class="lab__actions">
+                <button type="button" class="btn btn--solid" id="brew-start">우리기 시작</button>
+                <button type="button" class="btn" id="brew-reset">권장값으로</button>
+              </div>
+              <div class="timer">
+                <p class="timer__label" id="brew-timer-label">남은 시간</p>
+                <p class="timer__value" id="brew-timer" role="timer" aria-labelledby="brew-timer-label">2:00</p>
+              </div>
+            </div>
+
+            <label class="check" id="brew-sound-label"><input type="checkbox" id="brew-sound"> 다 우러나면 소리로 알리기</label>
+            <p class="visually-hidden" id="brew-status" role="status"></p>
+          </div>
+
+          <section class="lab__card" aria-labelledby="taste-title">
+            <h3 id="taste-title">맛의 균형</h3>
+            <p class="lab__card-note">초록 면은 지금 조건, 갈색 점선은 권장값으로 우렸을 때입니다. 숫자는 10점 만점입니다.</p>
+            <div class="radar">
+              <!-- 네 축이 직각이라 한 사분면은 직각삼각형 하나다 — 축 값 두 개로 scale()만 하면 모양이 바뀐다 -->
+              <svg class="radar__chart" viewBox="-1.1 -1.1 2.2 2.2" aria-hidden="true" focusable="false">
+                <path class="radar__q radar__q--tr" d="M0 0V-1L1 0Z"/>
+                <path class="radar__q radar__q--br" d="M0 0H1L0 1Z"/>
+                <path class="radar__q radar__q--bl" d="M0 0V1L-1 0Z"/>
+                <path class="radar__q radar__q--tl" d="M0 0H-1L0 -1Z"/>
+                <path class="radar__grid" d="M0 -1L1 0L0 1L-1 0Z M0 -0.75L0.75 0L0 0.75L-0.75 0Z M0 -0.5L0.5 0L0 0.5L-0.5 0Z M0 -0.25L0.25 0L0 0.25L-0.25 0Z M0 -1V1 M-1 0H1"/>
+                <path class="radar__ideal" d="M0 -0.425L0.792 0L0 0.462L-0.553 0Z"/>
+                <path class="radar__edge radar__edge--tr" d="M0 -1L1 0"/>
+                <path class="radar__edge radar__edge--br" d="M1 0L0 1"/>
+                <path class="radar__edge radar__edge--bl" d="M0 1L-1 0"/>
+                <path class="radar__edge radar__edge--tl" d="M-1 0L0 -1"/>
+              </svg>
+              <dl class="radar__labels">
+                <div class="radar__axis radar__axis--top"><dt>떫은맛</dt><dd data-taste="astr">4</dd></div>
+                <div class="radar__axis radar__axis--right"><dt>감칠맛</dt><dd data-taste="umami">8</dd></div>
+                <div class="radar__axis radar__axis--bottom"><dt>단맛</dt><dd data-taste="sweet">5</dd></div>
+                <div class="radar__axis radar__axis--left"><dt>향</dt><dd data-taste="aroma">6</dd></div>
+              </dl>
+            </div>
+          </section>
+
+          <section class="lab__card" aria-labelledby="curve-title">
+            <h3 id="curve-title">시간에 따라 우러나는 맛</h3>
+            <p class="lab__card-note">지금 물 온도에서 감칠맛은 일찍 다 우러나고, 떫은맛은 시간이 갈수록 계속 오릅니다.
+            초록 띠는 권장 시간, 세로선은 고른 시간입니다. 그래프를 누르면 그 시간으로 맞춥니다.</p>
+            <ul class="curve__legend">
+              <li><span class="curve__key curve__key--umami" aria-hidden="true"></span>감칠맛</li>
+              <li><span class="curve__key curve__key--astr" aria-hidden="true"></span>떫은맛</li>
+            </ul>
+            <div class="curve" aria-hidden="true">
+              <div class="curve__track">
+                <div class="curve__window"></div>
+                <div class="curve__grid"></div>
+                <svg class="curve__svg" viewBox="0 0 360 100" preserveAspectRatio="none" focusable="false">
+                  <path class="curve__line curve__line--umami" d=""/>
+                  <path class="curve__line curve__line--astr" d=""/>
+                </svg>
+                <div class="curve__marker"><span class="curve__dot curve__dot--umami"></span><span class="curve__dot curve__dot--astr"></span></div>
+                <div class="curve__hover"><div class="curve__tip"><strong class="curve__tip-time"></strong><span class="curve__tip-values"></span></div></div>
+              </div>
+              <ol class="curve__ticks">
+                <li style="--i: 0">0</li><li style="--i: 1">1분</li><li style="--i: 2">2분</li><li style="--i: 3">3분</li>
+                <li style="--i: 4">4분</li><li style="--i: 5">5분</li><li style="--i: 6">6분</li>
+              </ol>
+            </div>
+            <details class="lab__model">
+              <summary>이 계산은 어떻게 하나요?</summary>
+              <p>찻잎의 성분은 처음에 빠르게, 갈수록 느리게 우러납니다. 성분마다 우러난 정도를 1 − e<sup>−kt</sup>로 계산하고,
+              물 온도가 10°C 오르면 감칠맛·단맛을 내는 아미노산은 약 1.4배, 향 성분은 2배, 떫은맛을 내는 카테킨은 약 3배 빨리 우러난다고 가정했습니다.
+              그래서 녹차를 뜨거운 물에 오래 우리면 떫어집니다.</p>
+              <p>권장값으로 우렸을 때 아미노산은 거의 다, 카테킨은 절반쯤 우러나도록 차마다 속도를 맞췄습니다.
+              학습용으로 단순화한 모델이라 실제 맛은 찻잎 양과 물에 따라 달라집니다.</p>
+            </details>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- 우림 가이드: 시뮬레이터의 권장 범위가 이 표에서 나온다 (data-temp·data-time) -->
+    <section class="guide" aria-labelledby="guide-title">
+      <div class="container reveal">
+        <div class="section-head">
+          <h2 id="guide-title">우림 가이드</h2>
+          <p class="sub">찻잎 2g에 물 150ml 기준</p>
+        </div>
+        <!-- 좁은 화면에서 가로로 스크롤되므로 키보드 초점을 받는다. 이름은 섹션(우림 가이드)과 겹치지 않게 캡션에서 -->
+        <div class="table-scroll" role="region" aria-labelledby="guide-caption" tabindex="0">
+          <table class="guide-table">
+            <caption class="visually-hidden" id="guide-caption">차 종류별 물 온도와 우림 시간</caption>
+            <thead>
+              <tr>
+                <th scope="col">차</th>
+                <th scope="col">물 온도</th>
+                <th scope="col">우림 시간</th>
+                <th scope="col">이렇게 우립니다</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-tea="sejak" data-temp="70-80" data-time="90-150">
+                <th scope="row"><span class="guide-table__swatch" aria-hidden="true"></span><span class="guide-table__name">세작</span><span class="guide-table__cat">녹차</span></th>
+                <td>70–80°C</td>
+                <td>1분 30초 – 2분 30초</td>
+                <td>끓인 물을 숙우에 한 번 옮겨 담아 식힌 뒤 붓습니다.</td>
+              </tr>
+              <tr data-tea="samdayeon" data-temp="90-100" data-time="120-240">
+                <th scope="row"><span class="guide-table__swatch" aria-hidden="true"></span><span class="guide-table__name">삼다연</span><span class="guide-table__cat">발효차</span></th>
+                <td>90–100°C</td>
+                <td>2분 – 4분</td>
+                <td>막 끓인 물을 바로 붓습니다. 오래 우려도 쉽게 떫어지지 않습니다.</td>
+              </tr>
+              <tr data-tea="forest" data-temp="90-100" data-time="150-210">
+                <th scope="row"><span class="guide-table__swatch" aria-hidden="true"></span><span class="guide-table__name">제주숲홍차</span><span class="guide-table__cat">홍차</span></th>
+                <td>90–100°C</td>
+                <td>2분 30초 – 3분 30초</td>
+                <td>밀크티로 마실 때는 5분까지 진하게 우립니다.</td>
+              </tr>
+              <tr data-tea="camellia" data-temp="85-95" data-time="120-180">
+                <th scope="row"><span class="guide-table__swatch" aria-hidden="true"></span><span class="guide-table__name">동백꽃 블렌드</span><span class="guide-table__cat">블렌디드</span></th>
+                <td>85–95°C</td>
+                <td>2분 – 3분</td>
+                <td>뚜껑을 덮어 꽃향이 날아가지 않게 합니다.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="guide__note">같은 찻잎으로 두세 번 우릴 수 있고, 두 번째부터는 30초씩 더 우립니다.
+        위 값은 학습용으로 정리한 일반적인 기준이며 실제 맛은 찻잎 양과 물에 따라 달라집니다.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="cols">
+        <p class="brand footer-brand">OSULLOC</p>
+        <nav aria-label="푸터 메뉴">
+          <ul>
+            <li><a href="story.html">브랜드 스토리</a></li>
+            <li><a href="products.html">티 컬렉션</a></li>
+            <li><a href="brew.html">차 우리기</a></li>
+            <li><a href="index.html#museum">티뮤지엄</a></li>
+          </ul>
+        </nav>
+      </div>
+      <p class="disclaimer">본 사이트는 웹 퍼블리싱 학습을 위한 오설록 브랜드 리디자인 습작입니다.
+      실제 오설록·아모레퍼시픽과 무관합니다. 제품·연혁 정보는 학습용으로 재구성했습니다.
+      © 2026 Lee Yunhyoung — Redesign Study</p>
+    </div>
+  </footer>
+</body>
+</html>

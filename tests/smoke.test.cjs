@@ -65,7 +65,7 @@ test('all pages load without browser errors', async () => {
   });
   page.on('pageerror', (error) => errors.push(error.message));
 
-  for (const route of ['/', '/story.html', '/products.html', '/404.html']) {
+  for (const route of ['/', '/story.html', '/products.html', '/brew.html', '/404.html']) {
     const response = await page.goto(origin + route, { waitUntil: 'networkidle' });
     assert.equal(response.status(), 200, `${route} should return 200`);
   }
@@ -181,13 +181,14 @@ test('timeline buttons stay hidden without JS', async () => {
 
 test('JS-enhanced controls hold their space before main.js runs', async () => {
   // main.js(defer)가 첫 렌더 뒤에 돌면 버튼·필터가 늦게 나타나 아래 내용이 밀린다(CLS).
-  // main.js를 막은 페이지(= 아직 안 돈 첫 렌더)와 정상 페이지에서 아래 내용의 위치가 같아야 한다
+  // main.js를 막은 페이지(= 아직 안 돈 첫 렌더)와 정상 페이지에서 아래 내용의 위치가 같아야 한다.
+  // 차 우리기는 brew.js도 막는다 — 시뮬레이터가 채워져도 아래 우림 가이드가 밀리면 안 된다
   for (const viewport of [{ width: 412, height: 823 }, { width: 1440, height: 900 }]) {
-    for (const [route, selectors] of [['/story.html', ['#timeline', '.philosophy']], ['/products.html', ['.product-count', '.tea-card']]]) {
+    for (const [route, selectors] of [['/story.html', ['#timeline', '.philosophy']], ['/products.html', ['.product-count', '.tea-card']], ['/brew.html', ['.guide']]]) {
       const positions = [];
       for (const blockMain of [true, false]) {
         const page = await browser.newPage({ viewport, reducedMotion: 'reduce' });
-        if (blockMain) await page.route(/\/js\/main\.js(?:\?|$)/, (requestRoute) => requestRoute.abort());
+        if (blockMain) await page.route(/\/js\/(?:main|brew)\.js(?:\?|$)/, (requestRoute) => requestRoute.abort());
         await page.goto(origin + route, { waitUntil: 'networkidle' });
         positions.push(await page.evaluate((list) => list.map((selector) =>
           Math.round(document.querySelector(selector).getBoundingClientRect().top + scrollY)), selectors));
@@ -348,7 +349,7 @@ test('serif subset font loads and covers every glyph rendered in the serif', asy
   const subset = new Set(await fs.readFile(path.join(root, 'assets/fonts/noto-serif-kr-subset.txt'), 'utf8'));
   const page = await browser.newPage();
 
-  for (const route of ['/', '/story.html', '/products.html', '/404.html']) {
+  for (const route of ['/', '/story.html', '/products.html', '/brew.html', '/404.html']) {
     await page.goto(origin + route, { waitUntil: 'networkidle' });
     const { loaded, chars } = await page.evaluate(async () => {
       await document.fonts.ready;
@@ -375,7 +376,7 @@ test('Korean words are never split across lines', async () => {
   for (const viewport of [{ width: 1440, height: 900 }, { width: 360, height: 800 }]) {
     const page = await browser.newPage({ viewport });
 
-    for (const route of ['/', '/story.html', '/products.html']) {
+    for (const route of ['/', '/story.html', '/products.html', '/brew.html']) {
       await page.goto(origin + route);
       const broken = await page.evaluate(() => {
         const found = [];
@@ -403,7 +404,7 @@ test('Korean words are never split across lines', async () => {
 test('print output shows reveal content that was never scrolled into view', async () => {
   const page = await browser.newPage();
 
-  for (const route of ['/', '/story.html']) {
+  for (const route of ['/', '/story.html', '/brew.html']) {
     await page.goto(origin + route);
     await page.emulateMedia({ media: 'print' });
     const hidden = await page.$$eval('.reveal', (elements) =>
@@ -435,7 +436,7 @@ test('header height matches --header-h and anchors clear the fixed header', asyn
   for (const viewport of [{ width: 360, height: 800 }, { width: 768, height: 1024 }, { width: 1440, height: 900 }]) {
     const page = await browser.newPage({ viewport, reducedMotion: 'reduce' });
 
-    for (const route of ['/', '/story.html', '/products.html']) {
+    for (const route of ['/', '/story.html', '/products.html', '/brew.html']) {
       await page.goto(origin + route, { waitUntil: 'networkidle' });
       const header = await page.evaluate(() => {
         const element = document.querySelector('.site-header');
@@ -466,7 +467,7 @@ test('header height matches --header-h and anchors clear the fixed header', asyn
 test('mobile pages do not create document-level horizontal overflow', async () => {
   const page = await browser.newPage({ viewport: { width: 360, height: 800 } });
 
-  for (const route of ['/', '/story.html', '/products.html']) {
+  for (const route of ['/', '/story.html', '/products.html', '/brew.html']) {
     await page.goto(origin + route);
     const sizes = await page.evaluate(() => ({
       clientWidth: document.documentElement.clientWidth,
@@ -476,4 +477,81 @@ test('mobile pages do not create document-level horizontal overflow', async () =
   }
 
   await page.close();
+});
+
+test('brew lab warns about hot water and the recommended button restores it', async () => {
+  const page = await browser.newPage();
+  await page.goto(origin + '/brew.html');
+
+  const tag = page.locator('.verdict__tag');
+  const astringency = page.locator('[data-taste="astr"]');
+  assert.equal((await tag.textContent()).trim(), '알맞음');
+  const before = Number(await astringency.textContent());
+
+  // 키보드만으로: 녹차에 100°C 물
+  await page.locator('#brew-temp').focus();
+  await page.keyboard.press('End');
+  assert.equal(await page.locator('#brew-temp').inputValue(), '100');
+  assert.equal((await tag.textContent()).trim(), '물이 뜨거움');
+  assert.match(await page.locator('.verdict__text').textContent(), /80°C/);
+  assert.ok(Number(await astringency.textContent()) > before, 'hotter water should raise astringency');
+
+  await page.getByRole('button', { name: '권장값으로' }).click();
+  assert.equal(await page.locator('#brew-temp').inputValue(), '75');
+  assert.equal((await tag.textContent()).trim(), '알맞음');
+
+  await page.close();
+});
+
+test('choosing a tea loads its recommended water, time and liquor', async () => {
+  const page = await browser.newPage();
+  await page.goto(origin + '/brew.html');
+
+  await page.locator('.tea-option', { hasText: '제주숲홍차' }).click();
+  assert.equal(await page.getByRole('radio', { name: /제주숲홍차/ }).isChecked(), true);
+  assert.equal(await page.locator('#brew-temp').inputValue(), '95');
+  assert.equal(await page.locator('#brew-time').inputValue(), '180');
+  assert.equal(await page.locator('#brew-time-hint').textContent(), '권장 2분 30초–3분 30초');
+  assert.deepEqual(
+    await page.$$eval('.liquor.is-active, .leaves.is-active', (layers) => layers.map((layer) => layer.dataset.tea)),
+    ['forest', 'forest']
+  );
+
+  await page.close();
+});
+
+test('brew timer counts down, announces the end and restores the controls', async () => {
+  const page = await browser.newPage();
+  await page.clock.install();
+  await page.goto(origin + '/brew.html');
+
+  const timer = page.getByRole('timer');
+  const status = page.locator('#brew-status');
+  await page.getByRole('button', { name: '우리기 시작' }).click();
+  assert.equal(await page.locator('#brew-temp').isDisabled(), true, 'settings are locked while brewing');
+  assert.match(await status.textContent(), /세작 우리기를 시작했습니다/);
+
+  await page.clock.runFor(60_000);
+  assert.equal((await timer.textContent()).trim(), '1:00');
+  assert.match(await page.title(), /^1:00 · 세작 우리는 중/);
+
+  await page.clock.runFor(60_000);
+  assert.equal((await timer.textContent()).trim(), '0:00');
+  assert.equal(await status.textContent(), '세작이 다 우러났습니다. 찻잎을 건져 주세요.');
+  assert.equal(await page.locator('#brew-temp').isDisabled(), false);
+  assert.equal((await page.locator('#brew-start').textContent()).trim(), '다시 우리기');
+
+  await page.close();
+});
+
+test('brew page without JS hides the lab and keeps the brewing guide', async () => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto(origin + '/brew.html');
+
+  assert.equal(await page.locator('.lab').evaluate((element) => getComputedStyle(element).display), 'none');
+  assert.equal(await page.locator('.guide-table tbody tr').count(), 4);
+  assert.ok(await page.getByRole('region', { name: '차 종류별 물 온도와 우림 시간' }).isVisible());
+
+  await context.close();
 });
