@@ -1,0 +1,405 @@
+/* ============================================================
+   OSULLOC Redesign — 차 우리기 (brew.html)
+   값은 brew.js가 CSS 변수로 넘기고, 움직임은 transform·opacity로만 그린다.
+   style.css와 같은 components 계층에 둔다 — 계층 밖에 두면 모든 계층을 이겨 공통 규칙의 우선순위가 바뀐다.
+   색은 tokens.css의 토큰만 쓴다(차마다 찻물·찻잎 색은 --tea-* 토큰).
+   ============================================================ */
+
+@layer components {
+  /* 차마다 우러난 찻물·찻잎 색 — 찻잔, 고르는 버튼의 색 점, 가이드 표가 같은 값을 쓴다 */
+  [data-tea="sejak"]     { --liquor: var(--tea-sejak-liquor); --liquor-over: var(--tea-sejak-over); --leaf: var(--tea-sejak-leaf); --leaf-rolled: var(--tea-sejak-leaf-rolled); }
+  [data-tea="samdayeon"] { --liquor: var(--tea-samdayeon-liquor); --liquor-over: var(--tea-samdayeon-over); --leaf: var(--tea-samdayeon-leaf); --leaf-rolled: var(--tea-samdayeon-leaf-rolled); }
+  [data-tea="forest"]    { --liquor: var(--tea-forest-liquor); --liquor-over: var(--tea-forest-over); --leaf: var(--tea-forest-leaf); --leaf-rolled: var(--tea-forest-leaf-rolled); }
+  [data-tea="camellia"]  { --liquor: var(--tea-camellia-liquor); --liquor-over: var(--tea-camellia-over); --leaf: var(--tea-camellia-leaf); --leaf-rolled: var(--tea-camellia-leaf-rolled); }
+
+  .page-hero .eyebrow {
+    font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.24em;
+    color: var(--accent); text-transform: uppercase;
+    margin-bottom: var(--sp-4);
+  }
+
+  /* ---------- 시뮬레이터 — JS가 있을 때만 (없으면 아래 가이드 표만 보인다) ---------- */
+  .lab { display: none; padding-block: var(--sp-4) var(--sp-9); }
+  .js .lab { display: block; }
+
+  .lab__grid {
+    display: grid; gap: var(--sp-5);
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  /* 무대: 슬라이더를 움직이는 동안 찻잔이 보이도록 sticky — 모바일은 화면 위쪽에 낮게 붙는다 */
+  .lab__stage {
+    position: sticky; top: var(--header-h); z-index: 5;
+    height: 42vh; height: 42svh;
+    container-type: size;
+    display: grid; place-items: center;
+    border-radius: var(--radius-lg);
+    background: radial-gradient(circle at 30% 20%, var(--green-700), var(--green-950) 75%);
+    box-shadow: var(--shadow-2);
+    overflow: hidden;
+  }
+  /* sticky 무대에 가려진 컨트롤로 초점이 가면 무대 아래까지 스크롤한다 */
+  @media (max-width: 1023px) {
+    html { scroll-padding-top: calc(var(--header-h) + 42svh + var(--sp-4)); }
+  }
+  @media (min-width: 1024px) {
+    .lab__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--sp-7); row-gap: var(--sp-5); }
+    .lab__stage {
+      grid-column: 1; grid-row: 1 / span 3;
+      top: calc(var(--header-h) + var(--sp-5));
+      height: auto; aspect-ratio: 1;
+      max-height: calc(100vh - var(--header-h) - var(--sp-7));
+    }
+  }
+
+  .stage__chip {
+    position: absolute; top: var(--sp-4); left: var(--sp-4); z-index: 3;
+    padding: var(--sp-1) var(--sp-3);
+    border-radius: 999px;
+    background: rgb(var(--green-950-rgb) / 0.6);
+    color: var(--text-on-dark); font-size: var(--fs-xs); font-weight: 700; line-height: 1.6;
+  }
+
+  .stage__progress {
+    position: absolute; inset: auto 0 0 0; z-index: 3;
+    height: 4px;
+    background: rgb(var(--white-rgb) / 0.12);
+    opacity: 0;
+    transition: opacity var(--dur-base) var(--ease);
+  }
+  .lab:is([data-state="running"], [data-state="done"]) .stage__progress { opacity: 1; }
+  .stage__progress span {
+    display: block; height: 100%;
+    background: var(--amber-300);
+    transform-origin: left;
+    transform: scaleX(var(--progress, 0));
+    transition: transform 250ms linear;
+  }
+
+  /* 찻잔 — 무대의 짧은 변에 맞춘 정사각형, 층마다 SVG 하나 */
+  .cup {
+    position: relative;
+    width: 80%;
+    width: min(88cqw, 88cqh);
+    aspect-ratio: 1;
+  }
+  .cup > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  .liquor, .leaves { opacity: 0; transition: opacity var(--dur-slow) var(--ease); }
+  .liquor.is-active, .leaves.is-active { opacity: 1; }
+  .liquor__steeped { fill: var(--liquor); opacity: var(--steeped, 1); }
+  .liquor__over { fill: var(--liquor-over); opacity: var(--over, 0); }
+
+  /* 찻잎 층은 루트 <svg>째로 천천히 돈다 — SVG 내부 요소가 아니라서 합성 레이어로 처리된다 */
+  .cup__leaves { animation: swirl 140s linear infinite; }
+  @keyframes swirl { to { transform: rotate(360deg); } }
+
+  .leaf__rolled, .leaf__open, .petal { transform-box: fill-box; transform-origin: center; }
+  .leaf__rolled {
+    fill: var(--leaf-rolled);
+    opacity: calc(1 - var(--unfurl, 1));
+    transform: scale(calc(1 - var(--unfurl, 1) * 0.4));
+  }
+  .leaf__open {
+    fill: var(--leaf);
+    opacity: calc(var(--unfurl, 1) * 0.92);
+    transform: scale(calc(0.4 + var(--unfurl, 1) * 0.6));
+  }
+  .leaf__vein { fill: none; stroke: var(--leaf-rolled); stroke-width: 1.5; stroke-opacity: 0.6; }
+  .petal {
+    fill: var(--tea-camellia-petal);
+    opacity: calc(0.35 + var(--unfurl, 1) * 0.6);
+    transform: scale(calc(0.6 + var(--unfurl, 1) * 0.4));
+  }
+
+  /* 김: 온도가 높을수록 진하다 (--steam) */
+  .cup__steam {
+    position: absolute; inset: 0; pointer-events: none;
+    opacity: var(--steam, 0.6);
+    transition: opacity var(--dur-slow) var(--ease);
+  }
+  .cup__steam span {
+    position: absolute; left: 30%; top: 30%;
+    width: 40%; height: 55%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(var(--white-rgb) / 0.45), rgb(var(--white-rgb) / 0));
+    opacity: 0;
+    animation: steam 7s var(--ease) infinite;
+  }
+  .cup__steam span:nth-child(2) { left: 14%; top: 22%; animation-delay: -1.8s; }
+  .cup__steam span:nth-child(3) { left: 46%; top: 16%; animation-delay: -3.6s; }
+  .cup__steam span:nth-child(4) { left: 28%; top: 6%; animation-delay: -5.2s; }
+  @keyframes steam {
+    0%   { opacity: 0; transform: translateY(18%) scale(0.7); }
+    35%  { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-38%) scale(1.25) rotate(8deg); }
+  }
+
+  /* 조건을 바꿀 때만 부드럽게 넘어간다 — 우리는 동안은 250ms마다 아주 조금씩 바뀌어 전환이 필요 없다 */
+  .liquor__steeped, .liquor__over, .leaf__rolled, .leaf__open, .petal, .radar__q, .radar__edge {
+    transition: opacity var(--dur-slow) var(--ease), transform var(--dur-slow) var(--ease);
+  }
+  .lab[data-state="running"] :is(.liquor__steeped, .liquor__over, .leaf__rolled, .leaf__open, .petal, .radar__q, .radar__edge) {
+    transition: none;
+  }
+
+  /* ---------- 조작판 ---------- */
+  .lab__panel,
+  .lab__card {
+    min-width: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: var(--sp-5) var(--sp-4);
+  }
+  @media (min-width: 768px) {
+    .lab__panel, .lab__card { padding: var(--sp-6); }
+  }
+  .lab__panel { display: grid; gap: var(--sp-5); }
+  .lab__controls { border: 0; min-width: 0; display: grid; gap: var(--sp-5); }
+  .field-label { font-size: var(--fs-sm); font-weight: 700; color: var(--text-strong); }
+
+  .tea-picker { border: 0; min-width: 0; }
+  .tea-picker legend { margin-bottom: var(--sp-3); }
+  .tea-picker__options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
+  .tea-option { position: relative; display: block; cursor: pointer; }
+  .tea-option input { position: absolute; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; }
+  .tea-option__box {
+    display: grid; gap: var(--sp-1);
+    height: 100%;
+    padding: var(--sp-3);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    transition: border-color var(--dur-fast) var(--ease);
+  }
+  .tea-option__name { font-weight: 700; color: var(--text-strong); line-height: 1.4; }
+  .tea-option__cat {
+    display: flex; align-items: center; gap: var(--sp-2);
+    font-size: var(--fs-xs); color: var(--text-muted); line-height: 1.4;
+  }
+  .tea-option__swatch {
+    flex: none; width: 12px; height: 12px; border-radius: 50%;
+    background: var(--liquor);
+    box-shadow: inset 0 0 0 1px rgb(var(--ink-900-rgb) / 0.2);
+  }
+  .tea-option:hover .tea-option__box { border-color: var(--accent); }
+  /* 눌림 상태는 색만이 아니라 테두리 두께로도 구분한다 */
+  .tea-option input:checked + .tea-option__box {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+    background: var(--green-100);
+  }
+  /* --text-muted는 green-100 위에서 대비가 4.5:1에 못 미친다 */
+  .tea-option input:checked + .tea-option__box .tea-option__cat { color: var(--text); }
+  .tea-option input:focus-visible + .tea-option__box { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .tea-option input:disabled + .tea-option__box { cursor: default; opacity: 0.6; }
+
+  /* 슬라이더 — 트랙에 권장 범위(--lo~--hi)를 칠한다. 썸 중심이 움직이는 구간에 맞춰 썸 반지름만큼 안쪽에서 계산 */
+  .dial { display: grid; gap: var(--sp-1); }
+  .dial__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); }
+  .dial__value { font-size: var(--fs-h3); font-weight: 700; color: var(--text-strong); font-variant-numeric: tabular-nums; }
+  .dial__input {
+    --thumb: 24px;
+    --track: linear-gradient(to right,
+      var(--cream-200) calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--lo, 0)),
+      var(--green-200) 0,
+      var(--green-200) calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--hi, 0)),
+      var(--cream-200) 0);
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 44px; margin: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  .dial__input:disabled { cursor: default; }
+  .dial__input::-webkit-slider-runnable-track { height: 8px; border-radius: 999px; background: var(--track); }
+  .dial__input::-moz-range-track { height: 8px; border-radius: 999px; background: var(--track); }
+  .dial__input::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: var(--thumb); height: var(--thumb);
+    margin-top: calc((8px - var(--thumb)) / 2);
+    border: 3px solid var(--surface); border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 1px 4px rgb(var(--ink-900-rgb) / 0.35);
+  }
+  .dial__input::-moz-range-thumb {
+    box-sizing: border-box;
+    width: var(--thumb); height: var(--thumb);
+    border: 3px solid var(--surface); border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 1px 4px rgb(var(--ink-900-rgb) / 0.35);
+  }
+  .dial__input:disabled::-webkit-slider-thumb { background: var(--ink-500); }
+  .dial__input:disabled::-moz-range-thumb { background: var(--ink-500); }
+  .dial__input:focus-visible { outline-offset: 0; }
+  .dial__foot {
+    display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-2);
+    font-size: var(--fs-xs); color: var(--text-muted);
+  }
+  .dial__hint { font-weight: 700; color: var(--accent); text-align: center; }
+
+  .verdict {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-2) var(--sp-3);
+    padding: var(--sp-4);
+    border-radius: var(--radius-md);
+    background: var(--surface-alt);
+    color: var(--text-strong); font-size: var(--fs-sm);
+  }
+  .verdict__tag {
+    flex: none;
+    padding: 0 var(--sp-3);
+    border-radius: 999px;
+    background: var(--accent); color: var(--text-on-dark);
+    font-size: var(--fs-xs); font-weight: 700; line-height: 1.8;
+  }
+  .verdict[data-tone="warn"] .verdict__tag { background: var(--amber-600); }   /* 흰 글자 대비 5.2:1 */
+  .verdict__text { flex: 1 1 16em; }
+
+  .lab__run { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--sp-4); }
+  .lab__actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+  .lab__actions .btn:disabled { opacity: 0.45; cursor: default; }
+  .lab__actions .btn:disabled:hover { background: transparent; }
+  .timer { margin-left: auto; text-align: right; } /* 버튼 아래로 줄바꿈돼도 오른쪽에 붙는다 */
+  .timer__label { font-size: var(--fs-xs); color: var(--text-muted); }
+  .timer__value {
+    font-family: var(--font-serif);
+    font-size: 2.5rem; font-weight: 600; line-height: 1.1;
+    color: var(--text-strong);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .check { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-sm); cursor: pointer; }
+  .check[hidden] { display: none; }
+  .check input { width: 18px; height: 18px; accent-color: var(--accent); }
+
+  /* ---------- 결과 카드 ---------- */
+  .lab__card h3 { font-size: var(--fs-lead); }
+  .lab__card-note { margin-top: var(--sp-2); font-size: var(--fs-sm); color: var(--text-muted); }
+
+  /* 레이더: 사분면 삼각형 네 개를 축 값으로 scale() — 모양이 바뀌어도 transform만 쓴다 */
+  .radar { position: relative; width: min(100%, 340px); aspect-ratio: 1; margin: var(--sp-5) auto 0; }
+  .radar__chart { position: absolute; inset: 18%; width: 64%; height: 64%; overflow: visible; }
+  .radar__q { fill: var(--green-200); transform-box: fill-box; }
+  .radar__grid { fill: none; stroke: var(--ink-900); stroke-opacity: 0.14; stroke-width: 0.01; }
+  .radar__ideal { fill: none; stroke: var(--amber-600); stroke-width: 0.016; stroke-dasharray: 0.05 0.04; }
+  .radar__edge {
+    fill: none; stroke: var(--green-700); stroke-width: 2; stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+    transform-box: fill-box;
+  }
+  .radar__q--tr, .radar__edge--tr { transform-origin: left bottom;  transform: scale(var(--umami, 0), var(--astr, 0)); }
+  .radar__q--br, .radar__edge--br { transform-origin: left top;     transform: scale(var(--umami, 0), var(--sweet, 0)); }
+  .radar__q--bl, .radar__edge--bl { transform-origin: right top;    transform: scale(var(--aroma, 0), var(--sweet, 0)); }
+  .radar__q--tl, .radar__edge--tl { transform-origin: right bottom; transform: scale(var(--aroma, 0), var(--astr, 0)); }
+
+  .radar__labels { position: absolute; inset: 0; }
+  .radar__axis { position: absolute; display: grid; justify-items: center; text-align: center; line-height: 1.3; }
+  .radar__axis dt { font-size: var(--fs-xs); font-weight: 700; color: var(--text-muted); }
+  .radar__axis dd { font-size: var(--fs-lead); font-weight: 700; color: var(--text-strong); font-variant-numeric: tabular-nums; }
+  .radar__axis--top    { top: 0;    left: 50%; transform: translateX(-50%); }
+  .radar__axis--bottom { bottom: 0; left: 50%; transform: translateX(-50%); }
+  .radar__axis--left   { left: 0;   top: 50%;  transform: translateY(-50%); }
+  .radar__axis--right  { right: 0;  top: 50%;  transform: translateY(-50%); }
+
+  /* 곡선 그래프 — 선은 SVG, 띠·세로선·점은 HTML이라 transform으로 움직인다 */
+  .curve__legend { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); margin-top: var(--sp-4); list-style: none; font-size: var(--fs-sm); }
+  .curve__legend li { display: flex; align-items: center; gap: var(--sp-2); }
+  .curve__key { width: 24px; border-top: 2px solid var(--green-500); }
+  .curve__key--astr { border-top-style: dashed; border-color: var(--amber-600); }
+
+  .curve { --plot-h: 180px; margin-top: var(--sp-3); padding-inline: var(--sp-4); overflow: hidden; }
+  .curve__track { position: relative; height: var(--plot-h); border-bottom: 1px solid var(--cream-200); cursor: crosshair; touch-action: pan-y; }
+  .curve__window {
+    position: absolute; inset: 0;
+    background: var(--green-100);
+    transform-origin: left;
+    transform: translateX(calc(var(--win-lo, 0) * 100%)) scaleX(var(--win-span, 0));
+    transition: transform var(--dur-slow) var(--ease);
+  }
+  .curve__grid {
+    position: absolute; inset: 8% 0 auto 0; height: 46%;
+    border-block: 1px dashed var(--cream-200);
+  }
+  .curve__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .curve__line { fill: none; stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .curve__line--umami { stroke: var(--green-500); }
+  .curve__line--astr { stroke: var(--amber-600); stroke-dasharray: 6 4; }
+
+  .curve__marker, .curve__hover {
+    position: absolute; inset: 0; pointer-events: none;
+    transition: transform var(--dur-base) var(--ease);
+  }
+  .curve__marker { transform: translateX(calc(var(--t, 0) * 100%)); }
+  .curve__marker::before, .curve__hover::before {
+    content: ""; position: absolute; inset: 0 auto 0 -1px; width: 2px;
+    background: var(--ink-900); opacity: 0.55;
+  }
+  .lab[data-state="running"] .curve__marker { transition: transform 250ms linear; }
+  .curve__dot {
+    position: absolute; top: -6px; left: -6px;
+    width: 12px; height: 12px;
+    border: 2px solid var(--surface); border-radius: 50%;
+    transform: translateY(calc((1 - var(--v) * 0.92) * var(--plot-h)));
+    transition: transform var(--dur-base) var(--ease);
+  }
+  .curve__dot--umami { --v: var(--v-umami, 0); background: var(--green-500); }
+  .curve__dot--astr  { --v: var(--v-astr, 0);  background: var(--amber-600); }
+
+  .curve__hover { opacity: 0; transform: translateX(calc(var(--h, 0) * 100%)); transition: opacity var(--dur-fast) var(--ease); }
+  .curve__hover::before { opacity: 0.25; }
+  .curve.is-hovering .curve__hover { opacity: 1; }
+  .curve__tip {
+    position: absolute; top: var(--sp-1); left: var(--sp-2);
+    padding: var(--sp-1) var(--sp-3);
+    border-radius: var(--radius-sm);
+    background: var(--ink-900); color: var(--text-on-dark);
+    font-size: var(--fs-xs); line-height: 1.5; white-space: nowrap;
+  }
+  .curve__hover.is-flipped .curve__tip { left: auto; right: calc(100% + var(--sp-2)); }
+  .curve__tip-time, .curve__tip-values { display: block; }
+
+  .curve__ticks { position: relative; height: 1.75rem; list-style: none; font-size: var(--fs-xs); color: var(--text-muted); }
+  .curve__ticks li { position: absolute; top: var(--sp-1); left: calc(var(--i) / 6 * 100%); transform: translateX(-50%); white-space: nowrap; }
+
+  .lab__model { margin-top: var(--sp-5); font-size: var(--fs-sm); color: var(--text-muted); }
+  .lab__model summary { cursor: pointer; font-weight: 700; color: var(--accent); }
+  .lab__model p { margin-top: var(--sp-3); }
+
+  /* ---------- 우림 가이드 (JS 없이도 보이는 본문) ---------- */
+  .guide { background: var(--surface-alt); padding-block: var(--sp-9); }
+  .table-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--border); border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+  .table-scroll:focus-visible { outline-offset: 2px; }
+  .guide-table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: var(--fs-sm); }
+  .guide-table th, .guide-table td { padding: var(--sp-4); text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); }
+  .guide-table thead th { font-size: var(--fs-xs); font-weight: 700; color: var(--text-muted); background: var(--cream-50); white-space: nowrap; }
+  .guide-table tbody tr:last-child > * { border-bottom: 0; }
+  /* 행 머리글은 표 셀로 둔다 — display를 바꾸면 일부 브라우저가 표 의미를 버린다 */
+  .guide-table tbody th { color: var(--text-strong); white-space: nowrap; }
+  .guide-table__swatch {
+    display: inline-block; width: 14px; height: 14px; margin-right: var(--sp-2); vertical-align: -2px;
+    border-radius: 50%; background: var(--liquor); box-shadow: inset 0 0 0 1px rgb(var(--ink-900-rgb) / 0.2);
+  }
+  .guide-table__cat { display: block; padding-left: 22px; font-size: var(--fs-xs); font-weight: 400; color: var(--text-muted); }
+  .guide-table td:nth-child(2), .guide-table td:nth-child(3) { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .guide__note { margin-top: var(--sp-4); max-width: var(--measure); font-size: var(--fs-sm); color: var(--text-muted); }
+
+  /* ---------- Reduced Motion: 김은 멈춘 채 보이고 찻잎은 돌지 않는다 ---------- */
+  @media (prefers-reduced-motion: reduce) {
+    .cup__leaves, .cup__steam span { animation: none; }
+    .cup__steam span { opacity: 0.6; }
+  }
+
+  /* ---------- Print: 조작판 대신 가이드 표를 종이에 ---------- */
+  @media print {
+    .js .lab { display: none; }
+    .guide { background: none; padding-block: var(--sp-6); }
+    .table-scroll { overflow: visible; border: 0; }
+    .guide-table { min-width: 0; }
+    .guide-table__swatch { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+}
