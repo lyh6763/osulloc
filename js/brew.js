@@ -133,6 +133,8 @@
   var idealPath = radar.querySelector('.radar__ideal');
   var tasteValues = {};
   radar.querySelectorAll('[data-taste]').forEach(function (el) { tasteValues[el.dataset.taste] = el; });
+  var idealTasteValues = {};
+  radar.querySelectorAll('[data-taste-ideal]').forEach(function (el) { idealTasteValues[el.dataset.tasteIdeal] = el; });
   var curve = lab.querySelector('.curve');
   var curveTrack = curve.querySelector('.curve__track');
   var curveLines = {
@@ -223,6 +225,9 @@
     var ideal = brew(state.tea, state.tea.temp.mid, state.tea.time.mid);
     idealPath.setAttribute('d', 'M0 ' + (-ideal.astr).toFixed(3) + 'L' + ideal.umami.toFixed(3) + ' 0L0 ' +
       ideal.sweet.toFixed(3) + 'L' + (-ideal.aroma).toFixed(3) + ' 0Z');
+    Object.keys(idealTasteValues).forEach(function (name) {
+      idealTasteValues[name].textContent = score(ideal[name]);
+    });
   };
 
   // 슬라이더 트랙에 권장 범위를 칠한다 (--lo·--hi는 0–1 비율)

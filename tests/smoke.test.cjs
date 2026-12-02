@@ -519,6 +519,8 @@ test('brew lab warns about hot water and the recommended button restores it', as
   const astringency = page.locator('[data-taste="astr"]');
   assert.equal((await tag.textContent()).trim(), '알맞음');
   const before = Number(await astringency.textContent());
+  const recommended = page.locator('[data-taste-ideal="astr"]');
+  assert.equal(await recommended.textContent(), String(before));
 
   // 키보드만으로: 녹차에 100°C 물
   await page.locator('#brew-temp').focus();
@@ -527,10 +529,15 @@ test('brew lab warns about hot water and the recommended button restores it', as
   assert.equal((await tag.textContent()).trim(), '물이 뜨거움');
   assert.match(await page.locator('.verdict__text').textContent(), /80°C/);
   assert.ok(Number(await astringency.textContent()) > before, 'hotter water should raise astringency');
+  assert.equal(await recommended.textContent(), String(before), '온도를 바꿔도 권장 점수는 기준값을 유지한다');
+  await page.locator('#brew-time').focus();
+  await page.keyboard.press('End');
+  assert.equal(await recommended.textContent(), String(before), '시간을 바꿔도 권장 점수는 기준값을 유지한다');
 
   await page.getByRole('button', { name: '권장값으로' }).click();
   assert.equal(await page.locator('#brew-temp').inputValue(), '75');
   assert.equal((await tag.textContent()).trim(), '알맞음');
+  assert.equal(await astringency.textContent(), await recommended.textContent());
 
   await page.close();
 });
@@ -548,6 +555,19 @@ test('choosing a tea loads its recommended water, time and liquor', async () => 
     await page.$$eval('.liquor.is-active, .leaves.is-active', (layers) => layers.map((layer) => layer.dataset.tea)),
     ['forest', 'forest']
   );
+
+  // 가이드 표의 권장 온도·시간에서의 점수. 축 순서는 떫은맛·감칠맛·단맛·향이다.
+  for (const [key, expected] of [
+    ['sejak', ['4', '8', '5', '6']],
+    ['samdayeon', ['3', '4', '5', '6']],
+    ['forest', ['4', '3', '4', '8']],
+    ['camellia', ['3', '4', '5', '8']]
+  ]) {
+    await page.locator(`input[name="tea"][value="${key}"]`).check();
+    const reference = page.locator('[data-taste-ideal]');
+    assert.deepEqual(await reference.allTextContents(), expected, `${key}: 권장 맛 점수`);
+    assert.deepEqual(await page.locator('[data-taste]').allTextContents(), expected, `${key}: 권장 조건에서 현재 점수와 일치한다`);
+  }
 
   await page.close();
 });
