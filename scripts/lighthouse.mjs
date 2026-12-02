@@ -2,7 +2,7 @@
 //
 //   npm run lighthouse            라이브(GitHub Pages) 측정 → reports/lighthouse-live
 //   npm run lighthouse:local      작업 트리를 임시 정적 서버로 측정 → reports/lighthouse
-//   옵션: --runs 3 (기본) · --pages index,story,products · --url <base URL>
+//   옵션: --runs 3 (기본) · --pages index,story,products,brew · --url <base URL>
 //
 // 모바일 시뮬레이션 기본 프리셋으로 페이지당 N회 측정하고, LCP 중앙값 실행의 HTML·JSON 보고서를 저장한다.
 // 결과 표는 METRICS.md에 그대로 붙여 넣을 수 있는 마크다운으로 출력한다.
@@ -21,13 +21,13 @@ const { values: args } = parseArgs({
   options: {
     local: { type: 'boolean', default: false },
     runs: { type: 'string', default: '3' },
-    pages: { type: 'string', default: 'index,story,products' },
+    pages: { type: 'string', default: 'index,story,products,brew' },
     url: { type: 'string', default: 'https://lyh6763.github.io/osulloc/' }
   }
 });
 const runs = Number(args.runs);
 const pageNames = args.pages.split(',');
-const routes = { index: '', story: 'story.html', products: 'products.html' };
+const routes = { index: '', story: 'story.html', products: 'products.html', brew: 'brew.html' };
 const outDir = path.join(root, 'reports', args.local ? 'lighthouse' : 'lighthouse-live');
 
 // --local: 작업 트리를 그대로 서빙 (GitHub Pages와 같은 MIME)
@@ -75,7 +75,7 @@ try {
   await fs.mkdir(outDir, { recursive: true });
 
   for (const name of pageNames) {
-    if (!(name in routes)) throw new Error(`알 수 없는 페이지: ${name} (index, story, products)`);
+    if (!(name in routes)) throw new Error(`알 수 없는 페이지: ${name} (${Object.keys(routes).join(', ')})`);
     const results = [];
     for (let i = 1; i <= runs; i++) {
       const { lhr, report } = await lighthouse(base + routes[name], { port: chrome.port, output: ['html', 'json'], logLevel: 'error' });
