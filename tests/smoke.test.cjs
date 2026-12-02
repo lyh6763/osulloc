@@ -106,6 +106,38 @@ test('same-site navigation crossfades only when motion is allowed, header stays 
   }
 });
 
+test('chapter scene zoom runs only when motion is allowed', async () => {
+  for (const reducedMotion of ['no-preference', 'reduce']) {
+    const context = await browser.newContext({ reducedMotion, viewport: { width: 1440, height: 900 } });
+    const page = await context.newPage();
+    await page.goto(`${origin}/`, { waitUntil: 'networkidle' });
+
+    const image = page.locator('.chapter__scene img').first();
+    await image.scrollIntoViewIfNeeded();
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const beforeScroll = await image.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { animationName: style.animationName, transform: style.transform };
+    });
+
+    await page.evaluate(() => window.scrollBy(0, 300));
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const afterScroll = await image.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { animationName: style.animationName, transform: style.transform };
+    });
+
+    if (reducedMotion === 'no-preference') {
+      assert.equal(beforeScroll.animationName, 'scene-zoom');
+    } else {
+      assert.equal(beforeScroll.animationName, 'none');
+      assert.equal(beforeScroll.transform, 'none');
+      assert.equal(afterScroll.transform, 'none');
+    }
+    await context.close();
+  }
+});
+
 test('product filters update cards, count and pressed state', async () => {
   const page = await browser.newPage();
   await page.goto(origin + '/products.html');

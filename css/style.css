@@ -273,16 +273,18 @@
     .reveal-ready .reveal.is-visible { opacity: 1; transform: none; }
   }
 
-  /* animation-timeline을 지원하는 브라우저에서만 장면을 살짝 줌 */
-  @supports (animation-timeline: view()) {
-    .chapter__scene img {
-      animation: scene-zoom linear both;
-      animation-timeline: view(block);
-      animation-range: entry 0% exit 100%;
-    }
-    @keyframes scene-zoom {
-      from { transform: scale(1.06); }
-      to   { transform: scale(1); }
+  /* animation-timeline을 지원하는 브라우저에서만 장면을 살짝 줌 (동작 줄이기에서는 끔) */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .chapter__scene img {
+        animation: scene-zoom linear both;
+        animation-timeline: view(block);
+        animation-range: entry 0% exit 100%;
+      }
+      @keyframes scene-zoom {
+        from { transform: scale(1.06); }
+        to   { transform: scale(1); }
+      }
     }
   }
 
