@@ -91,8 +91,10 @@
   .liquor__steeped { fill: var(--liquor); opacity: var(--steeped, 1); }
   .liquor__over { fill: var(--liquor-over); opacity: var(--over, 0); }
 
-  /* 찻잎 층은 루트 <svg>째로 천천히 돈다 — SVG 내부 요소가 아니라서 합성 레이어로 처리된다 */
-  .cup__leaves { animation: swirl 140s linear infinite; }
+  /* 찻잎 층은 루트 <svg>째로 천천히 돈다 — SVG 내부 요소가 아니라서 합성 레이어로 처리된다.
+     찻잎과 김은 우리는 동안만 움직인다(KWCAG 6.2.2, 아래 running 규칙). 쉬는 동안은 그 자리에 멈춰 있어
+     멈추거나 다 우러났을 때 처음 모양으로 튀지 않는다 */
+  .cup__leaves { animation: swirl 140s linear infinite paused; }
   @keyframes swirl { to { transform: rotate(360deg); } }
 
   .leaf__rolled, .leaf__open, .petal { transform-box: fill-box; transform-origin: center; }
@@ -125,7 +127,7 @@
     border-radius: 50%;
     background: radial-gradient(closest-side, rgb(var(--white-rgb) / 0.45), rgb(var(--white-rgb) / 0));
     opacity: 0;
-    animation: steam 7s var(--ease) infinite;
+    animation: steam 7s var(--ease) infinite paused;
   }
   .cup__steam span:nth-child(2) { left: 14%; top: 22%; animation-delay: -1.8s; }
   .cup__steam span:nth-child(3) { left: 46%; top: 16%; animation-delay: -3.6s; }
@@ -135,6 +137,7 @@
     35%  { opacity: 1; }
     100% { opacity: 0; transform: translateY(-38%) scale(1.25) rotate(8deg); }
   }
+  .lab[data-state="running"] :is(.cup__leaves, .cup__steam span) { animation-play-state: running; }
 
   /* 조건을 바꿀 때만 부드럽게 넘어간다 — 우리는 동안은 250ms마다 아주 조금씩 바뀌어 전환이 필요 없다 */
   .liquor__steeped, .liquor__over, .leaf__rolled, .leaf__open, .petal, .radar__q, .radar__edge {

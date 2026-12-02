@@ -576,6 +576,32 @@ test('brew timer counts down, announces the end and restores the controls', asyn
   await page.close();
 });
 
+// KWCAG 6.2.2 — 찻잎·김은 사용자가 시작한 우리기 동안만 움직이고, 멈추거나 다 우러나면 멈춘다
+test('brew cup leaves and steam move only while brewing', async () => {
+  const page = await browser.newPage();
+  await page.clock.install();
+  await page.goto(origin + '/brew.html');
+
+  const moving = page.locator('.cup__leaves, .cup__steam span');
+  const playStates = () => moving.evaluateAll((elements) =>
+    [...new Set(elements.map((element) => getComputedStyle(element).animationPlayState))]);
+  assert.equal(await moving.count(), 5);
+  assert.deepEqual(await playStates(), ['paused'], 'nothing moves on its own before brewing');
+
+  await page.getByRole('button', { name: '우리기 시작' }).click();
+  assert.deepEqual(await playStates(), ['running']);
+
+  await page.getByRole('button', { name: '멈추기' }).click();
+  assert.deepEqual(await playStates(), ['paused'], 'the stop button also stops the cup');
+
+  await page.getByRole('button', { name: '우리기 시작' }).click();
+  await page.clock.runFor(120_000);
+  assert.equal((await page.locator('#brew-start').textContent()).trim(), '다시 우리기');
+  assert.deepEqual(await playStates(), ['paused'], 'the cup rests once the tea is done');
+
+  await page.close();
+});
+
 test('brew page without JS hides the lab and keeps the brewing guide', async () => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
