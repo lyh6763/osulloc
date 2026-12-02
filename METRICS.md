@@ -18,6 +18,19 @@ LCP 중앙값을 적었다. 보고서 원본은 [`reports/lighthouse-live`](repo
 - story: 5회 모두 Perf 100, CLS 0.001 이하(LCP 0.96~1.36s). 고치기 전에는 3회 중 1회꼴로 0.085~0.101이었다
 - products: 5회 Perf 99·100·99·100·100(LCP 1.21~1.71s), CLS는 5회 모두 0
 
+### 차 우리기 첫 측정 (2026-12-02, `f3a2743` 배포본)
+
+2026-12-01에 main으로 옮긴 `brew.html`을 처음 쟀다. 같은 조건(Lighthouse 13.5.0 모바일 기본 프리셋, Chrome 153)으로 5번 재고
+LCP 중앙값 회차를 적었다. 보고서는 [`reports/lighthouse-live/brew.report.html`](reports/lighthouse-live/brew.report.html)이다.
+
+| 페이지 | Performance | Accessibility | Best Practices | SEO | FCP | LCP | CLS | TBT |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| brew | 100 | 100 | 100 | 100 | 1.4s | 1.36s | 0.001 | 36ms |
+
+- brew: 5회 Perf 98·99·100·99·100(LCP 1.03~1.55s), CLS는 5회 모두 0.001 이하
+- 대조: 노트북이 배터리로 돌고 있어서(배터리에서 점수가 낮게 나온 적이 있음) 바뀌지 않은 index를 같은 때 3번 쟀다.
+  Perf 100·99·99, LCP 1.60~1.66s로 위 11/02 값(100, 1.66s)과 거의 같았다. index 보고서 파일은 11/02 것을 그대로 두었다
+
 ### 이전 라이브 측정 (2026-11-02, `36eb2c9` 디자인 정리·모바일 머리글 한 줄·티뮤지엄 사진)
 
 | 페이지 | Performance | Accessibility | Best Practices | SEO | FCP | LCP | CLS | TBT |
