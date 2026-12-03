@@ -282,7 +282,13 @@
 
   /* 레이더: 사분면 삼각형 네 개를 축 값으로 scale() — 모양이 바뀌어도 transform만 쓴다 */
   .radar { position: relative; width: min(100%, 340px); aspect-ratio: 1; margin: var(--sp-5) auto 0; }
-  .radar__chart { position: absolute; inset: 18%; width: 64%; height: 64%; overflow: visible; }
+  .radar__chart {
+    /* 축 이름·현재 점수·권장 점수 세 줄과 그래프 사이 여백을 작은 카드에서도 확보한다. */
+    --token-radar-chart-inset: max(18%, calc((var(--fs-xs) * 2 + var(--fs-lead)) * 1.3 + var(--sp-2)));
+    position: absolute; inset: var(--token-radar-chart-inset);
+    width: calc(100% - var(--token-radar-chart-inset) * 2); height: calc(100% - var(--token-radar-chart-inset) * 2);
+    overflow: visible;
+  }
   .radar__q { fill: var(--green-200); transform-box: fill-box; }
   .radar__grid { fill: none; stroke: var(--ink-900); stroke-opacity: 0.14; stroke-width: 0.01; }
   .radar__ideal { fill: none; stroke: var(--amber-600); stroke-width: 0.016; stroke-dasharray: 0.05 0.04; }
@@ -300,6 +306,7 @@
   .radar__axis { position: absolute; display: grid; justify-items: center; text-align: center; line-height: 1.3; }
   .radar__axis dt { font-size: var(--fs-xs); font-weight: 700; color: var(--text-muted); }
   .radar__axis dd { font-size: var(--fs-lead); font-weight: 700; color: var(--text-strong); font-variant-numeric: tabular-nums; }
+  .radar__reference { display: block; font-size: var(--fs-xs); font-weight: 400; color: var(--text-muted); }
   .radar__axis--top    { top: 0;    left: 50%; transform: translateX(-50%); }
   .radar__axis--bottom { bottom: 0; left: 50%; transform: translateX(-50%); }
   .radar__axis--left   { left: 0;   top: 50%;  transform: translateY(-50%); }

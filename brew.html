@@ -24,12 +24,12 @@
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
   <link rel="stylesheet" href="css/tokens.css?v=bc77df3e">
   <link rel="stylesheet" href="css/style.css?v=db7b9cb3">
-  <link rel="stylesheet" href="css/brew.css?v=660abdb0">
+  <link rel="stylesheet" href="css/brew.css?v=7756dcea">
   <!-- 시뮬레이터는 JS가 있을 때만 보인다(.js .lab). 첫 렌더부터 자리를 잡아야 main.js·brew.js(defer)가 돈 뒤에
        아래 우림 가이드가 밀리지 않는다(CLS). JS가 없으면 이 줄도 돌지 않으므로 가이드 표만 보인다 -->
   <script>document.documentElement.classList.add('js');</script>
   <script src="js/main.js?v=9cc1eb95" defer></script>
-  <script src="js/brew.js?v=5fe1b193" defer></script>
+  <script src="js/brew.js?v=6bf03d46" defer></script>
 </head>
 <body>
   <a href="#main" class="skip-link">본문 바로가기</a>
@@ -193,7 +193,7 @@
 
           <section class="lab__card" aria-labelledby="taste-title">
             <h3 id="taste-title">맛의 균형</h3>
-            <p class="lab__card-note">초록 면은 지금 조건, 갈색 점선은 권장값으로 우렸을 때입니다. 숫자는 10점 만점입니다.</p>
+            <p class="lab__card-note">초록 면은 지금 조건, 갈색 점선은 권장값으로 우렸을 때입니다. 큰 숫자는 지금 점수, 그 아래는 권장 점수이며 모두 10점 만점입니다.</p>
             <div class="radar">
               <!-- 네 축이 직각이라 한 사분면은 직각삼각형 하나다 — 축 값 두 개로 scale()만 하면 모양이 바뀐다 -->
               <svg class="radar__chart" viewBox="-1.1 -1.1 2.2 2.2" aria-hidden="true" focusable="false">
@@ -209,10 +209,10 @@
                 <path class="radar__edge radar__edge--tl" d="M-1 0L0 -1"/>
               </svg>
               <dl class="radar__labels">
-                <div class="radar__axis radar__axis--top"><dt>떫은맛</dt><dd data-taste="astr">4</dd></div>
-                <div class="radar__axis radar__axis--right"><dt>감칠맛</dt><dd data-taste="umami">8</dd></div>
-                <div class="radar__axis radar__axis--bottom"><dt>단맛</dt><dd data-taste="sweet">5</dd></div>
-                <div class="radar__axis radar__axis--left"><dt>향</dt><dd data-taste="aroma">6</dd></div>
+                <div class="radar__axis radar__axis--top"><dt>떫은맛</dt><dd><span class="visually-hidden">지금 </span><span data-taste="astr">4</span><span class="radar__reference">권장 <span data-taste-ideal="astr">4</span></span></dd></div>
+                <div class="radar__axis radar__axis--right"><dt>감칠맛</dt><dd><span class="visually-hidden">지금 </span><span data-taste="umami">8</span><span class="radar__reference">권장 <span data-taste-ideal="umami">8</span></span></dd></div>
+                <div class="radar__axis radar__axis--bottom"><dt>단맛</dt><dd><span class="visually-hidden">지금 </span><span data-taste="sweet">5</span><span class="radar__reference">권장 <span data-taste-ideal="sweet">5</span></span></dd></div>
+                <div class="radar__axis radar__axis--left"><dt>향</dt><dd><span class="visually-hidden">지금 </span><span data-taste="aroma">6</span><span class="radar__reference">권장 <span data-taste-ideal="aroma">6</span></span></dd></div>
               </dl>
             </div>
           </section>
